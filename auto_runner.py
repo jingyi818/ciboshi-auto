@@ -40,6 +40,7 @@ MASTER_REL = (0.773, 0.136)
 
 
 def log(m):
+    os.makedirs("log", exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(time.strftime("%H:%M:%S ") + str(m) + "\n")
 
@@ -467,6 +468,7 @@ def main():
     import shutil
 
     limit = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
+    os.makedirs("log", exist_ok=True)
     open(LOG, "w", encoding="utf-8").close()
     if os.path.exists(TSV):
         try:

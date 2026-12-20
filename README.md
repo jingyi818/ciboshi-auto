@@ -31,32 +31,48 @@ Windows 桌面版「外教社词博士」（跑在腾讯 Androws 安卓模拟器
 
 ---
 
-## 环境要求
+## 快速开始（别人拿到仓库怎么用）
 
-- Windows 10 / 11（x64），1920×1080，系统缩放 100%
-- 「外教社词博士」Windows 版：已登录，处于学习页面
-- Python 3.10+（实测 3.13）
-- **管理员权限**（模拟点击需要，UAC 提权）
-- 依赖见 `requirements.txt`
+### 你需要准备
 
-## 安装
+- Windows 10 / 11（x64），1920×1080，系统缩放 100% 最稳
+- 「外教社词博士」Windows 版：已安装、已登录，能正常进入学习页面
+- Python 3.10+（实测 3.13）。安装 Python 时勾选 **Add python.exe to PATH**
+- 能访问有道词典（`dict.youdao.com`，看词选义/看义选词要用）
 
-```powershell
-pip install -r requirements.txt
-```
+### 五步跑起来
 
-## 使用
-
-1. 打开词博士，进入要学的页面（看词选义 / 看义选词 / 单词听写 任意一个都可以）
-2. **以管理员身份**运行控制面板：
-
+1. **拿到代码**（二选一）
    ```powershell
-   python panel.py
-   # 或者不要控制台窗口： pythonw.exe panel.py
+   git clone https://github.com/jingyi818/ciboshi-auto.git
+   cd ciboshi-auto
+   ```
+   或者：GitHub 页面右上角 **Code → Download ZIP** / Release 里的源码包，解压得到 `ciboshi-auto` 文件夹
+
+2. **安装依赖**（在 `ciboshi-auto` 目录里执行）
+   ```powershell
+   python -m pip install -r requirements.txt
    ```
 
-3. 面板窗口点 **▶ 开始 / 继续** —— 脚本会自己识别阶段开始跑
-4. 想停下就点 **■ 停止**（只停脚本，不动词博士窗口）
+3. **打开词博士**，进入任意一个学习页面（看词选义 / 看义选词 / 单词听写都可以），窗口不要最小化
+
+4. **启动控制面板**
+   ```powershell
+   python panel.py
+   ```
+   - 不是管理员时会自动弹 UAC 申请提权 → 点「是」
+   - 随后出现「词博士自动化控制台」窗口
+   - 如果窗口提示「缺少依赖」→ 回到第 2 步重新装
+
+5. 在面板上点 **▶ 开始 / 继续** —— 脚本会自己识别当前阶段开始跑；想停就点 **■ 停止**（只停脚本，不动词博士窗口）
+
+### 第一次运行会自己生成的
+
+- `log/`（日志 `autorun.log`、记录 `autorun.tsv`、错词本 `learned.json`、截图）
+- `data/yd_cache.json`（有道词典查询缓存）
+
+**不需要任何配置文件或数据文件**。可选：如果目录里有 `lib/<word>.wav`（词汇学习阶段用 `collect_auto.py` 录的读音库），
+听写遇到多个候选时能用读音 DTW 消歧；没有也能跑（多候选时按词频猜）。
 
 ### 运行时生成的文件（都在 `log/` 下）
 

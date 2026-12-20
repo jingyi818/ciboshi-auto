@@ -20,6 +20,40 @@ if not os.path.exists(WORKER_PY):
 WORKER = "auto_runner.py"
 LOG = os.path.join(BASE, "log", "autorun.log")
 TSV = os.path.join(BASE, "log", "autorun.tsv")
+DEPS_CODE = ("import rapidocr_onnxruntime, numpy, PIL, mss, scipy, soundfile, wordfreq, comtypes")
+_deps_ok = None
+
+
+def _is_admin():
+    try:
+        import ctypes
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return True
+
+
+def _elevate():
+    """不是管理员 → 通过 UAC 以管理员身份重新启动自己。"""
+    try:
+        import ctypes
+        r = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable,
+                                                 f'"{os.path.abspath(__file__)}"', None, 1)
+        return r > 32
+    except Exception:
+        return False
+
+
+def _check_deps():
+    """跑一次 worker 解释器，确认依赖都装好了。"""
+    global _deps_ok
+    if _deps_ok is None:
+        try:
+            r = subprocess.run([WORKER_PY, "-c", DEPS_CODE], cwd=BASE,
+                               capture_output=True, timeout=90)
+            _deps_ok = (r.returncode == 0)
+        except Exception:
+            _deps_ok = False
+    return _deps_ok
 
 
 def read_stats():
@@ -86,12 +120,21 @@ class Panel(tk.Tk):
     def start(self):
         if self.running():
             return
+        if not _check_deps():
+            self.last_var.set("缺少依赖：先在命令行运行  python -m pip install -r requirements.txt")
+            return
         flags = 0
         try:
             self.proc = subprocess.Popen([WORKER_PY, WORKER, "5000"], cwd=BASE)
         except Exception as e:
             self.last_var.set(f"启动失败：{e}")
             return
+        self.after(2000, self._check_started)
+
+    def _check_started(self):
+        if self.proc is not None and self.proc.poll() is not None and self.proc.returncode != 0:
+            self.last_var.set(f"脚本一启动就退出了（code {self.proc.returncode}）—— 多为缺依赖，"
+                              "先 pip install -r requirements.txt，或看 log/autorun.log")
 
     def stop(self):
         if self.running():
@@ -117,4 +160,9 @@ class Panel(tk.Tk):
 
 
 if __name__ == "__main__":
+    os.makedirs(os.path.join(BASE, "log"), exist_ok=True)
+    if not _is_admin():
+        # 没管理员权限时自动申请 UAC 提权（否则模拟点击会被系统拦截），并退出当前实例
+        if _elevate():
+            sys.exit(0)
     Panel().mainloop()

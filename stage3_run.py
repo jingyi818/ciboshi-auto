@@ -29,6 +29,8 @@ MASTER_REL = (0.773, 0.136)     # 右上角「标为掌握」相对窗口的位�
 
 
 def log(m):
+    import os
+    os.makedirs(os.path.dirname(LOG) or ".", exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(time.strftime("%H:%M:%S ") + str(m) + "\n")
 

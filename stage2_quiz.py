@@ -31,6 +31,8 @@ _HAS_CN = re.compile(r"[\u4e00-\u9fff]")
 
 
 def log(m):
+    import os
+    os.makedirs(os.path.dirname(LOG) or ".", exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(time.strftime("%H:%M:%S ") + str(m) + "\n")
 

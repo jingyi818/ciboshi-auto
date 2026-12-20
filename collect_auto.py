@@ -27,6 +27,8 @@ REC_SECS = 2.4
 
 
 def log(msg):
+    import os
+    os.makedirs(os.path.dirname(LOG) or ".", exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(time.strftime("%H:%M:%S ") + str(msg) + "\n")
 
