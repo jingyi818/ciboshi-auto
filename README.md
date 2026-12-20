@@ -40,7 +40,18 @@ Windows 桌面版「外教社词博士」（跑在腾讯 Androws 安卓模拟器
 - Python 3.10+（实测 3.13）。安装 Python 时勾选 **Add python.exe to PATH**
 - 能访问有道词典（`dict.youdao.com`，看词选义/看义选词要用）
 
-### 五步跑起来
+### 最省事：双击 `ciboshi-auto.exe`
+
+解压后的 `ciboshi-auto` 文件夹里有一个 **`ciboshi-auto.exe`**（和 `panel.py` 同目录），直接双击它：
+
+1. 自动弹 UAC 申请管理员权限 → 点「是」
+2. 自动检查 Python 依赖（缺依赖会自动弹黑窗口 `pip install -r requirements.txt` 安装）
+3. 自动打开「词博士自动化控制台」并自动点「**▶ 开始 / 继续**」
+
+> 前提：电脑上装了 Python 3.10+。如果它弹窗说找不到 Python，先装 Python（python.org，勾选 Add python.exe to PATH）再双击一次。
+> 双击前先打开词博士并进入学习页面。
+
+### 手动五步（等同于 exe 做的事）
 
 1. **拿到代码**（二选一）
    ```powershell
@@ -91,6 +102,7 @@ Windows 桌面版「外教社词博士」（跑在腾讯 Androws 安卓模拟器
 |---|---|
 | `auto_runner.py` | **统一调度器**（入口）：阶段探测、看词选义/看义选词/单词听写 三条流程、反馈页颜色判定 |
 | `panel.py` | Tk 控制面板（管理员身份运行）：开始 / 停止、统计、日志进度 |
+| `ciboshi_launcher.py` / `ciboshi-auto.exe` | 一键启动器：双击 exe → 自动 UAC 提权 → 查/装依赖 → 打开面板并自动点开始 |
 | `quiz.py` | 看词选义页面解析（单词 + 选项） |
 | `stage2_quiz.py` | 看词选义自动作答（旧单阶段脚本，被调度器复用其解析/打分） |
 | `stage3_quiz.py` | 看义选词页面解析（中文题面 + 英文选项）`parse3` / `_fix_word` |

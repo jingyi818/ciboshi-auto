@@ -25,6 +25,8 @@ _deps_ok = None
 
 
 def _is_admin():
+    if os.environ.get("CIBOSHI_SKIP_ELEVATE") == "1":   # 仅开发自测用：跳过 UAC 提权
+        return True
     try:
         import ctypes
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
@@ -36,8 +38,8 @@ def _elevate():
     """不是管理员 → 通过 UAC 以管理员身份重新启动自己。"""
     try:
         import ctypes
-        r = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable,
-                                                 f'"{os.path.abspath(__file__)}"', None, 1)
+        args = " ".join(f'"{a}"' for a in [os.path.abspath(__file__)] + sys.argv[1:])
+        r = ctypes.windll.shell32.ShellExecuteW(None, "runas", sys.executable, args, BASE, 1)
         return r > 32
     except Exception:
         return False
@@ -79,7 +81,7 @@ def read_stats():
 
 
 class Panel(tk.Tk):
-    def __init__(self):
+    def __init__(self, auto_start=False):
         super().__init__()
         self.title("词博士自动化控制台")
         self.geometry("420x230+1200+90")
@@ -113,6 +115,9 @@ class Panel(tk.Tk):
         self.btn_stop.pack(side="right")
 
         self.refresh()
+        if auto_start:
+            # 由启动器 exe 拉起时：面板出来 1.5 秒后自动点「开始」
+            self.after(1500, self.start)
 
     def running(self):
         return self.proc is not None and self.proc.poll() is None
@@ -161,8 +166,9 @@ class Panel(tk.Tk):
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(BASE, "log"), exist_ok=True)
+    auto_start = "--autostart" in sys.argv
     if not _is_admin():
         # 没管理员权限时自动申请 UAC 提权（否则模拟点击会被系统拦截），并退出当前实例
         if _elevate():
             sys.exit(0)
-    Panel().mainloop()
+    Panel(auto_start=auto_start).mainloop()
