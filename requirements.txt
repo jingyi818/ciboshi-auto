@@ -1,0 +1,9 @@
+# ciboshi-auto 依赖（Windows）
+rapidocr_onnxruntime>=1.3
+numpy
+Pillow
+mss
+scipy
+soundfile
+wordfreq
+comtypes
