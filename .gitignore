@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+# 运行时产物
+log/
+lib/
+audio_lib/
+data/
+
+# 打包/临时文件
+*.zip
+*.wav
