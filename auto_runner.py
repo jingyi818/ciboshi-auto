@@ -398,18 +398,34 @@ def detect(shot):
     # 词表页（学完一轮后回到的「大学英语六级考试词汇」列表：右上角有「管理」，每行有 单词听写 按钮）
     if "管理" in joined and "单词听写" in joined:
         return "list", None
+    # 词汇学习（单词卡：大单词 + 音标 /ˈædvəsəri/ + 词性 + 释义 + 例句，底部有「词典详解」）
+    # 这个阶段只需要左滑翻到下一个词，绝不能当题目去点
+    for t, _, _ in toks:
+        tt = t.strip()
+        if tt.startswith("/") and len(tt) >= 4 and "/" in tt[1:]:
+            return "vocab", None
+        if any(ch in "ˈˌəæɑɪʊɛɔʌɜ" for ch in tt) and len(tt) >= 3:   # 音标里的 IPA 符号
+            return "vocab", None
+        # 单词卡上的英文释义/例句是长英文句子；选择题页面只有单词/选项，不会有这种长句
+        if len(tt) >= 20 and " " in tt and sum(1 for ch in tt if ch.isascii() and ch.isalpha()) >= 0.7 * len(tt):
+            return "vocab", None
+    if "词典详解" in joined:
+        return "vocab", None
     try:
         q4 = parse4_ad(shot)
     except Exception as e:
         q4 = None
-    if q4 and q4["pattern"] and "." in q4["pattern"] and len(q4["keys"]) >= 9:
+    # 听写页一定会同时有「提示」或「确定」按钮（防止单词卡被误判成听写）
+    if q4 and q4["pattern"] and "." in q4["pattern"] and len(q4["keys"]) >= 9 \
+            and ("提示" in joined or "确定" in joined):
         return "s4", q4
     # 兜底：老版固定坐标解析（582x987 布局）
     try:
         q4b = s4q.parse4(shot)
     except Exception:
         q4b = None
-    if q4b and q4b.get("pattern") and "." in q4b["pattern"] and len(q4b.get("keys", [])) >= 9:
+    if q4b and q4b.get("pattern") and "." in q4b["pattern"] and len(q4b.get("keys", [])) >= 9 \
+            and ("提示" in joined or "确定" in joined):
         return "s4", q4b
     try:
         p3, o3, it3, c3 = s3q.parse3(shot)
@@ -510,7 +526,13 @@ def main():
         shot = appctl.screenshot("log/ar_shot.png")
         stage, data = detect(shot)
         if stage != last_stage:
-            log(f"=== 检测到阶段: {stage} (counter/prompt: {data.get('counter') if stage=='s4' else (data[-1] if stage else '')})")
+            if stage == "s4" and data:
+                extra = data.get("counter")
+            elif stage in ("s3", "s2") and data:
+                extra = data[-1]
+            else:
+                extra = ""
+            log(f"=== 检测到阶段: {stage} {extra}")
             last_stage = stage
 
         if stage is None:
@@ -532,6 +554,12 @@ def main():
             time.sleep(1.5)
             continue
         list_said = False
+
+        if stage == "vocab":
+            # 词汇学习（单词卡）：只需要左滑翻到下一个词，每 0.2 秒翻一个，不判对错不点任何按钮
+            swipe_left(rect)
+            time.sleep(0.2)
+            continue
 
         if stage == "fb":
             verdict, toks, g, r = data
